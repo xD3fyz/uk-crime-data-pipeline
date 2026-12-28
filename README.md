@@ -51,3 +51,11 @@ print("Repeated non-empty IDs:", repeated["Crime ID"].nunique())
 ```
 
 下一步独立复跑字段检查，写下准备保留、标记或转换的字段和理由，再把确认的规则写入清洗脚本并导出结果。
+
+## 运行清洗
+
+从项目根目录运行 `python .\src\clean.py`。结果写入
+`data/processed/2026-10-city-of-london-clean.csv`。
+
+固定样本验收：保留 827 行。标记空 ID 43 行、重复非空 ID 2 行、
+缺坐标 49 行、整行相同 34 行。14 个类别与分类质量表对账一致。
