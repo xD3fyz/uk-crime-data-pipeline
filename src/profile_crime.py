@@ -3,7 +3,9 @@ from pathlib import Path
 import pandas as pd
 
 # 1. 读取原始 CSV。路径前的 r 让 Windows 路径中的反斜杠按原样读取。
-df = pd.read_csv(r'E:\Adminstrator\bin\.Codex_Project\Career-Development\projects\uk-crime-data-pipeline\data\raw\2026-10-city-of-london-street.csv')
+root = Path(__file__).resolve().parents[1]
+source = root / 'data' / 'raw' / '2026-10-city-of-london-street.csv'
+df = pd.read_csv(source)
 
 # 2. size() 数每类的全部记录，count() 只数其中非空的 Crime ID。
 counts = df.groupby("Crime type", dropna=False).size()
