@@ -2,34 +2,35 @@ from pathlib import Path
 
 import pandas as pd
 
-root = Path(__file__).resolve().parents[1]
-source = root / "data" / "raw" / "2026-10-city-of-london-street.csv"
-df = pd.read_csv(source)
-# print(df.shape)
-df["exact_duplicate"] = df.duplicated(keep=False)
-# print(df["exact_duplicate"].sum())  # 预期 34
+
+def mark_quality(df):
+    result = df.copy()
+    # 整行重复只比较原始字段，并标出重复组中的所有行。
+    result["exact_duplicate"] = df.duplicated(keep=False)
+
+    crime_id = df["Crime ID"]
+    result["duplicate_crime_id"] = crime_id.notna() & crime_id.duplicated(keep=False)
+    result["missing_crime_id"] = crime_id.isna()
+    result["missing_coordinates"] = df[["Longitude", "Latitude"]].isna().any(axis=1)
+
+    return result
 
 
-crime_id = df["Crime ID"]
-df["duplicate_crime_id"] = crime_id.notna() & crime_id.duplicated(keep=False)
+def write_csv(df, output_path):
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(output_path, index=False)
 
-# print(len(df), df["duplicate_crime_id"].sum()) #看重复，和总行数
 
-# 看这个重复的两行
-# print(df.loc[
-#     df["duplicate_crime_id"],
-#     ["Location", "Last outcome category"],
-# ])
+def main():
+    root = Path(__file__).resolve().parents[1]
+    source = root / "data" / "raw" / "2026-10-city-of-london-street.csv"
+    output = root / "data" / "processed" / "2026-10-city-of-london-clean.csv"
 
-#标记id=na
-df['missing_crime_id'] = crime_id.isna()
-# print(df["missing_crime_id"].sum())
-#标记缺失经纬度
-df["missing_coordinates"] = df[["Longitude", "Latitude"]].isna().any(axis=1)
-# print(df["missing_coordinates"].sum())
+    df = pd.read_csv(source)
+    result = mark_quality(df)
+    write_csv(result, output)
+    print(pd.read_csv(output).shape)
 
-output = root / "data" / "processed" / "2026-10-city-of-london-clean.csv"
-output.parent.mkdir(parents=True, exist_ok=True)
-df.to_csv(output, index=False)
 
-print(pd.read_csv(output).shape)  # 预期 (827, 16)
+if __name__ == "__main__":
+    main()
